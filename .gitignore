@@ -46,3 +46,8 @@ Thumbs.db
 data/*.mp4
 data/*.avi
 data/*.mov
+
+# Sample / test videos (download separately; see README)
+data/*.mp4
+data/*.avi
+data/*.mov
