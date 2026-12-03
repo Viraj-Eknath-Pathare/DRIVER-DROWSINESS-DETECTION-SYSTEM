@@ -1,3 +1,4 @@
+﻿# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -15,21 +16,33 @@ env/
 .idea/
 *.swp
 
-# Model files
-*.onnx
-*.pt
-*.pth
-models/
+# Model files (downloaded separately; see README Quick start)
+models/*.task
+models/*.onnx
+models/*.pt
 
-# Data
-data/*.mp4
-data/*.avi
+# Runtime data (SQLite DB, uploaded videos)
+data/*.db
+data/*.db-wal
+data/*.db-shm
 data/recordings/
+data/labeled/
+
+# Logs
 logs/
 
 # Secrets
 .env
+.streamlit/secrets.toml
 
 # OS
 .DS_Store
 Thumbs.db
+
+# NOTE: docs/ is intentionally NOT ignored.
+#       Commit docs/demo.gif, docs/ui.png, docs/api_docs.png, docs/report.png
+
+# Sample / test videos (download separately; see README)
+data/*.mp4
+data/*.avi
+data/*.mov
