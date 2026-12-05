@@ -1,7 +1,6 @@
 """
 Real-time Streamlit WebRTC interface for Driver Drowsiness Detection.
 Processes live video continuously without user intervention.
-Triggers audio alarms based on graduated risk levels.
 """
 import streamlit as st
 import cv2
@@ -11,6 +10,7 @@ from datetime import datetime
 import av
 import threading
 from streamlit_webrtc import webrtc_streamer, VideoProcessorBase, WebRtcMode
+from streamlit_autorefresh import st_autorefresh
 import sys
 import os
 
@@ -45,7 +45,6 @@ components = get_components()
 class DrowsinessVideoProcessor(VideoProcessorBase):
     def __init__(self):
         self.frame_count = 0
-        self.last_alert_time = 0
         self.lock = threading.Lock()
         self.latest_data = {}
         
@@ -74,8 +73,11 @@ class DrowsinessVideoProcessor(VideoProcessorBase):
             
             self.frame_count += 1
             
+            # --- DEBUG LOGGING ---
+            if self.frame_count % 30 == 0:
+                print(f"DEBUG: Receiving frames! Count: {self.frame_count}, Face Detected: {detection.get('face_detected')}")
+            
             # 4. Graduated Alerts Logic
-            # HIGH risk -> Sound Alarm
             if risk_level == RiskLevel.HIGH:
                 components["alarm"].start()
             else:
@@ -113,22 +115,19 @@ class DrowsinessVideoProcessor(VideoProcessorBase):
             elif risk_level == RiskLevel.MEDIUM:
                 color = (0, 165, 255) # Orange
 
-            # Draw bounding box based on face landmarks if available
             if detection.get("face_detected") and detection.get("landmarks"):
-                h, w = img.shape[:2]
-                # Draw a simple visual indicator
                 cv2.putText(img, f"State: {state.value}", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
                 cv2.putText(img, f"Risk: {risk_score:.2f}", (10, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
                 cv2.putText(img, f"EAR: {detection['ear']:.2f} | MAR: {detection['mar']:.2f}", (10, 90), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
             
-            # Flash red border if HIGH risk
             if risk_level == RiskLevel.HIGH:
                 cv2.rectangle(img, (0, 0), (img.shape[1], img.shape[0]), (0, 0, 255), 10)
                 
         return av.VideoFrame.from_ndarray(img, format="bgr24")
 
+# --- UI Layout with Auto-Refresh ---
+st_autorefresh(interval=1000, limit=None, key="telemetry_refresh")
 
-# --- UI Layout ---
 st.title("🚗 Live Driver Drowsiness Monitor")
 st.markdown("Continuous real-time tracking. **Do not close this tab while driving.**")
 
@@ -142,9 +141,16 @@ with col1:
         video_processor_factory=DrowsinessVideoProcessor,
         media_stream_constraints={"video": True, "audio": False},
         async_processing=True,
-        # --- STUN CONFIGURATION ADDED FOR CLOUD DEPLOYMENT ---
+        # --- TURN SERVER CONFIGURATION ---
         rtc_configuration={
-            "iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]
+            "iceServers": [
+                {"urls": ["stun:stun.l.google.com:19302"]},
+                {
+                    "urls": ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443"],
+                    "username": "openrelayproject",
+                    "credential": "openrelayproject"
+                }
+            ]
         }
     )
 
@@ -160,7 +166,6 @@ with col2:
                 st.metric("Current State", data["state"])
                 st.metric("Risk Level", data["level"], delta_color="inverse")
                 
-                # Active Alarm Indicator
                 if data["level"] == "HIGH":
                     st.error("🚨 ALARM ACTIVE - WAKE UP 🚨")
                 elif data["level"] == "MEDIUM":
@@ -171,6 +176,8 @@ with col2:
                 st.text(f"EAR: {data['ear']} | MAR: {data['mar']}")
                 st.text(f"Events: {data['events']}")
                 st.text(f"Time: {data['time']}")
+        else:
+            st.info("Waiting for frames... (This may take 5-10 seconds for the TURN server to connect).")
     else:
         st.info("Click 'START' on the video feed to begin monitoring.")
 
