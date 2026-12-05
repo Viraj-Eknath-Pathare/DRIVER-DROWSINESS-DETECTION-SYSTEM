@@ -9,8 +9,7 @@ pydantic
 python-multipart
 streamlit
 streamlit-webrtc
-av
-pygame
+streamlit-autorefresh
 pytest
 pytest-cov
 httpx
