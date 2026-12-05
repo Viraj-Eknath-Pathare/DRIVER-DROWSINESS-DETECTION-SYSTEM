@@ -16,4 +16,5 @@ httpx
 python-dotenv
 loguru
 reportlab
-pygame
+pydub
+simpleaudio
