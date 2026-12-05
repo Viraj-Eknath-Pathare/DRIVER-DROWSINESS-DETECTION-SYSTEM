@@ -10,11 +10,10 @@ python-multipart
 streamlit
 streamlit-webrtc
 streamlit-autorefresh
+av
 pytest
 pytest-cov
 httpx
 python-dotenv
 loguru
 reportlab
-pydub
-simpleaudio
