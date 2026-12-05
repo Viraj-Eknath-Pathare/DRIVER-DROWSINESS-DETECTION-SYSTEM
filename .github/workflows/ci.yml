@@ -15,10 +15,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install system dependencies for pygame
+      - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsdl2-mixer-2.0-0 libsdl2-mixer-dev
+          sudo apt-get install -y \
+            libgl1 \
+            libegl1 \
+            libsdl2-mixer-2.0-0 \
+            libsdl2-mixer-dev \
+            libasound2-dev
 
       - name: Install Python dependencies
         run: |
