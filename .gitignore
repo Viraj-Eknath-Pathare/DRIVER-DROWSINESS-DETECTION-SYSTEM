@@ -17,7 +17,6 @@ env/
 *.swp
 
 # Model files (downloaded separately; see README Quick start)
-models/*.task
 models/*.onnx
 models/*.pt
 
